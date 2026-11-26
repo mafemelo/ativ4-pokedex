@@ -1,46 +1,56 @@
 # Pokédex Fullstack
 
-Atividade 04 – Pokédex com **React + Spring Boot + MongoDB**.
+Pokédex com **React + Vite** no front-end, **Spring Boot** no back-end e **MongoDB Atlas** como banco de dados. Projeto da Atividade 04.
 
-Integrantes: Nome 1 e Nome 2
+**Integrantes:** Maria Fernanda Melo e Reis
 
-## Como o projeto está organizado
+## Visão geral
+
+A aplicação mostra os 151 Pokémon de Kanto, com busca, filtro por tipo, ordenação, favoritos, comparação entre dois Pokémon e lista de treinadores. Também é possível cadastrar, editar e excluir Pokémon. Todos os dados vêm de uma API REST que grava no MongoDB.
 
 ```
 backend/            API em Spring Boot (Controller, Service, Repository, Model)
 frontend/           Interface em React + Vite
-Script_Pokedex.sql  Script original com os dados dos 151 Pokémon
+Script_Pokedex.sql  Script com os dados dos 151 Pokémon
 README.md
 ```
 
-O front-end não usa mais o arquivo JSON da atividade anterior. Tudo vem da API, que guarda os dados no MongoDB.
+## Pré-requisitos
 
-## O que você precisa ter instalado
-
-- Java 21 ou mais novo (testado com o 25)
+- Java 21 ou superior (testado com o Java 25)
 - Node.js
-- Uma conta no MongoDB Atlas
+- Git
+- Uma conta no MongoDB Atlas (o plano gratuito é suficiente)
 
-Não precisa instalar o Maven: o projeto já tem o Maven Wrapper (`mvnw`).
+O Maven não precisa ser instalado, porque o projeto já inclui o Maven Wrapper (`mvnw`).
 
-## 1. Configurar o MongoDB Atlas
+## Como executar
 
-1. Em https://cloud.mongodb.com crie um cluster gratuito (M0).
-2. Em **Database Access**, crie um usuário com senha.
-3. Em **Network Access**, libere o seu IP (para a aula pode usar `0.0.0.0/0`).
-4. Em **Connect > Drivers**, copie a string de conexão (`mongodb+srv://...`).
-5. Entre na pasta `backend`, copie o arquivo `.env.example` para `.env` e preencha:
+### 1. Baixar o projeto
+
+```
+git clone URL_DO_REPOSITORIO
+cd NOME_DA_PASTA
+```
+
+### 2. Configurar o MongoDB Atlas
+
+1. Acesse https://cloud.mongodb.com e crie um cluster gratuito (M0).
+2. Em **Database & Network Access**, na aba **Database Users**, crie um usuário e uma senha. Prefira uma senha só com letras e números.
+3. Na aba **Network Access**, libere o seu IP. Para testes, pode usar `0.0.0.0/0` (qualquer IP).
+4. Em **Database > Connect > Drivers**, copie a string de conexão (`mongodb+srv://...`).
+5. Na pasta `backend`, copie o arquivo `.env.example` para `.env` e preencha com os seus dados:
 
 ```
 MONGODB_URI=mongodb+srv://USUARIO:SENHA@seu-cluster.mongodb.net/?retryWrites=true&w=majority
 MONGODB_DATABASE=pokedex
 ```
 
-Se a senha tiver caracteres especiais (`@`, `#`, `/`, `:`), troque por código URL (ex.: `@` vira `%40`).
+Se a senha tiver caracteres especiais (`@`, `#`, `/`, `:`), troque-os pelo código URL (por exemplo, `@` vira `%40`).
 
-O arquivo `.env` está no `.gitignore`, então a senha **não vai para o GitHub**. Só o `.env.example` (sem senha) é enviado.
+> O arquivo `.env` fica fora do Git (está no `.gitignore`), então a senha não é publicada. Somente o `.env.example`, sem senha, faz parte do repositório.
 
-## 2. Rodar o backend
+### 3. Iniciar o backend
 
 Windows (PowerShell):
 
@@ -57,13 +67,13 @@ chmod +x mvnw
 ./mvnw spring-boot:run
 ```
 
-A API sobe em http://localhost:8080. Na primeira vez, se a coleção `pokemons` estiver vazia, o backend lê o `Script_Pokedex.sql` e importa tudo sozinho (151 Pokémon, 18 tipos e 12 treinadores). Nas próximas vezes ele não importa de novo.
+A API fica disponível em http://localhost:8080. Na primeira execução, se a coleção `pokemons` estiver vazia, o backend lê o `Script_Pokedex.sql` e importa os dados automaticamente (151 Pokémon, 18 tipos e 12 treinadores). Nas execuções seguintes nada é importado de novo.
 
-Para rodar os testes: `.\mvnw.cmd test`
+Para executar os testes: `.\mvnw.cmd test` (Windows) ou `./mvnw test` (Mac / Linux).
 
-## 3. Rodar o frontend
+### 4. Iniciar o frontend
 
-Em outro terminal:
+Em outro terminal, com o backend ainda rodando:
 
 ```
 cd frontend
@@ -71,21 +81,23 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:5173. Se a API estiver em outro endereço, copie `frontend/.env.example` para `frontend/.env` e mude o `VITE_API_URL`.
+Abra http://localhost:5173 no navegador.
 
-## Endpoints
+Se a API estiver em outro endereço, copie `frontend/.env.example` para `frontend/.env` e altere o valor de `VITE_API_URL`.
 
-| Método | Rota | O que faz |
+## API
+
+| Método | Rota | Descrição |
 |--------|------|-----------|
-| GET | /api/pokemons | Lista todos os Pokémon |
-| GET | /api/pokemons/{id} | Busca um Pokémon |
-| POST | /api/pokemons | Cria um Pokémon (o id é gerado pelo servidor) |
-| PUT | /api/pokemons/{id} | Atualiza um Pokémon |
-| DELETE | /api/pokemons/{id} | Exclui um Pokémon |
-| GET | /api/trainers | Lista os treinadores e seus Pokémon |
-| GET | /api/types | Lista os tipos |
+| GET | `/api/pokemons` | Lista todos os Pokémon |
+| GET | `/api/pokemons/{id}` | Busca um Pokémon pelo id |
+| POST | `/api/pokemons` | Cadastra um Pokémon (o id é gerado pelo servidor) |
+| PUT | `/api/pokemons/{id}` | Atualiza um Pokémon |
+| DELETE | `/api/pokemons/{id}` | Exclui um Pokémon |
+| GET | `/api/trainers` | Lista os treinadores e seus Pokémon |
+| GET | `/api/types` | Lista os tipos |
 
-Exemplo de corpo do POST:
+Exemplo de corpo para o `POST /api/pokemons`:
 
 ```json
 {
@@ -95,21 +107,25 @@ Exemplo de corpo do POST:
 }
 ```
 
-## Coleções no MongoDB
+## Banco de dados
+
+O banco `pokedex` tem três coleções:
 
 - `pokemons`: id, nome, atributos e tipos
 - `types`: id e nome do tipo
-- `trainers`: id, nome, insígnias e lista de ids dos Pokémon (relação treinador–Pokémon)
+- `trainers`: id, nome, insígnias e lista de ids dos Pokémon da equipe (relação treinador–Pokémon)
 
 ## Funcionalidades
 
-- Busca por nome ou número, filtro por tipo, ordenação, favoritos e comparação (tudo do projeto anterior)
-- Cadastrar, editar e excluir Pokémon pela interface, salvando na API
-- Ao excluir um Pokémon, ele também sai da equipe dos treinadores
-- Pokémon sem tipo ficam como Typeless
+- Busca por nome ou número, filtro por tipo, ordenação, favoritos e comparação
+- Cadastro, edição e exclusão de Pokémon pela interface, com os dados gravados no MongoDB
+- Ao excluir um Pokémon, ele também é removido da equipe dos treinadores
+- Pokémon sem tipo ficam como `Typeless`
+- Tema claro e escuro
 
-## Problemas comuns
+## Solução de problemas
 
-- **A tela mostra "Não foi possível carregar"**: o backend não está rodando ou o CORS não libera a porta do front. Por padrão libera `http://localhost:5173`; para mudar use `CORS_ORIGINS` no `.env`.
-- **Erro de autenticação no Mongo**: confira usuário, senha (codificada) e se o IP está liberado no Network Access.
-- **`mvnw` não executa no Mac/Linux**: rode `chmod +x mvnw`.
+- **A tela mostra "Não foi possível carregar":** o backend não está em execução ou o CORS não libera a porta do front-end. Por padrão, é liberado `http://localhost:5173`; para mudar, defina `CORS_ORIGINS` no `.env` do backend.
+- **Erro de autenticação no MongoDB (`bad auth`):** confira o usuário e a senha no `.env`, lembrando de codificar caracteres especiais.
+- **Erro de conexão com o MongoDB:** verifique se o seu IP está liberado em **Network Access** no Atlas.
+- **`mvnw` sem permissão no Mac / Linux:** execute `chmod +x mvnw`.
